@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Scraper - Hirist & Indeed</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        select, input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        select:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .loader.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .result h3 {
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .result pre {
+            background: rgba(0,0,0,0.05);
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 12px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .examples {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+
+        .examples h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .examples ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .examples li {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .examples code {
+            background: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Job Scraper</h1>
+        <p class="subtitle">Scrape jobs from 10 platforms: Hirist, Indeed, LinkedIn, Google, Foundit, Shine, Naukri, ZipRecruiter, SimplyHired & Dice</p>
+
+        <form id="scrapeForm">
+            <div class="form-group">
+                <label for="platform">Select Platform:</label>
+                <select id="platform" name="platform" required>
+                    <option value="">-- Choose a platform --</option>
+                    <option value="hirist">Hirist.tech ✅</option>
+                    <option value="indeed">Indeed.com ✅</option>
+                    <option value="linkedin">LinkedIn 🔐 (Login Required)</option>
+                    <option value="google">Google Careers ✅</option>
+                    <option value="foundit">Foundit.in ✅</option>
+                    <option value="shine">Shine.com ✅</option>
+                    <option value="naukri">Naukri.com ✅</option>
+                    <option value="ziprecruiter">ZipRecruiter India ✅</option>
+                    <option value="simplyhired">SimplyHired India ✅</option>
+                    <option value="dice">Dice.com ✅</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="url">Job Search URL:</label>
+                <input type="text" id="url" name="url" placeholder="Paste the job search URL here" required>
+            </div>
+
+            <div class="form-group">
+                <label for="outputPath">Save Location (Optional):</label>
+                <input type="text" id="outputPath" name="outputPath" placeholder="Leave empty to save in current directory">
+            </div>
+
+            <button type="submit" id="submitBtn">Start Scraping</button>
+        </form>
+
+        <div class="loader" id="loader">
+            <div class="spinner"></div>
+            <p>Scraping in progress... Please wait</p>
+        </div>
+
+        <div class="result" id="result"></div>
+
+        <div class="examples">
+            <h4>📝 Example URLs:</h4>
+            <ul>
+                <li><strong>Hirist:</strong><br><code>https://www.hirist.tech/k/java-jobs</code></li>
+                <li><strong>Indeed:</strong><br><code>https://in.indeed.com/jobs?q=java+developer</code></li>
+                <li><strong>LinkedIn:</strong><br><code>https://www.linkedin.com/jobs/search/?keywords=java</code></li>
+                <li><strong>Google Careers:</strong><br><code>https://www.google.com/about/careers/applications/jobs/results</code></li>
+                <li><strong>Foundit:</strong><br><code>https://www.foundit.in/search/java-full-stack-developer-jobs</code></li>
+                <li><strong>Shine:</strong><br><code>https://www.shine.com/job-search/java-developer-jobs</code></li>
+                <li><strong>Naukri:</strong><br><code>https://www.naukri.com/java-full-stack-developer-jobs</code></li>
+                <li><strong>ZipRecruiter:</strong><br><code>https://www.ziprecruiter.in/jobs/search?q=java+developer</code></li>
+                <li><strong>SimplyHired:</strong><br><code>https://www.simplyhired.co.in/search?q=java+developer</code></li>
+                <li><strong>Dice:</strong><br><code>https://www.dice.com/jobs?filters.workplaceTypes=Remote&q=java</code></li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('scrapeForm');
+        const loader = document.getElementById('loader');
+        const result = document.getElementById('result');
+        const submitBtn = document.getElementById('submitBtn');
+        const platformSelect = document.getElementById('platform');
+        const urlInput = document.getElementById('url');
+
+        // Update URL placeholder based on selected platform
+        platformSelect.addEventListener('change', (e) => {
+            const platform = e.target.value;
+            if (platform === 'hirist') {
+                urlInput.placeholder = 'e.g., https://www.hirist.tech/k/java-jobs';
+            } else if (platform === 'indeed') {
+                urlInput.placeholder = 'e.g., https://in.indeed.com/jobs?q=java+developer';
+            } else if (platform === 'linkedin') {
+                urlInput.placeholder = 'e.g., https://www.linkedin.com/jobs/search/?keywords=java';
+            } else if (platform === 'google') {
+                urlInput.placeholder = 'e.g., https://www.google.com/about/careers/applications/jobs/results';
+            } else if (platform === 'foundit') {
+                urlInput.placeholder = 'e.g., https://www.foundit.in/search/java-full-stack-developer-jobs';
+            } else if (platform === 'shine') {
+                urlInput.placeholder = 'e.g., https://www.shine.com/job-search/java-developer-jobs';
+            } else if (platform === 'naukri') {
+                urlInput.placeholder = 'e.g., https://www.naukri.com/java-full-stack-developer-jobs';
+            } else if (platform === 'ziprecruiter') {
+                urlInput.placeholder = 'e.g., https://www.ziprecruiter.in/jobs/search?q=java+developer';
+            } else if (platform === 'simplyhired') {
+                urlInput.placeholder = 'e.g., https://www.simplyhired.co.in/search?q=java+developer';
+            } else if (platform === 'dice') {
+                urlInput.placeholder = 'e.g., https://www.dice.com/jobs?filters.workplaceTypes=Remote&q=java';
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const platform = document.getElementById('platform').value;
+            const url = document.getElementById('url').value;
+            const outputPath = document.getElementById('outputPath').value;
+
+            // Show loader
+            loader.classList.add('active');
+            result.classList.remove('active');
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch('/scrape', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ platform, url, outputPath }),
+                });
+
+                const data = await response.json();
+
+                // Hide loader
+                loader.classList.remove('active');
+                submitBtn.disabled = false;
+
+                // Show result
+                result.classList.add('active');
+
+                if (data.success) {
+                    result.className = 'result active success';
+                    result.innerHTML = `
+                        <h3>✅ Scraping Completed!</h3>
+                        <p><strong>File saved:</strong> ${data.file}</p>
+                        ${data.warning ? `<p style="color: orange;"><strong>Warning:</strong> ${data.warning}</p>` : ''}
+                        <pre>${data.output}</pre>
+                    `;
+                } else {
+                    result.className = 'result active error';
+                    result.innerHTML = `
+                        <h3>❌ Scraping Failed</h3>
+                        <p><strong>Error:</strong> ${data.error}</p>
+                        <pre>${data.output || ''}</pre>
+                    `;
+                }
+            } catch (error) {
+                loader.classList.remove('active');
+                submitBtn.disabled = false;
+
+                result.classList.add('active');
+                result.className = 'result active error';
+                result.innerHTML = `
+                    <h3>❌ Error</h3>
+                    <p>${error.message}</p>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
